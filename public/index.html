@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="知识侦探局：把一份资料变成可以玩的侦探案件。"
+    />
+    <title>知识侦探局 · 把资料变成案件</title>
+    <link rel="stylesheet" href="/tokens.css" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/theme-v2.css" />
+    <link rel="stylesheet" href="/script-theme.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <button class="brand" id="brandButton" type="button" aria-label="返回新建案卷">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 44 44" role="img">
+            <circle cx="20" cy="20" r="12"></circle>
+            <path d="m29 29 8 8"></path>
+            <path d="M15 20h10M20 15v10"></path>
+          </svg>
+        </span>
+        <span>
+          <strong>知识侦探局</strong>
+          <small>KNOWLEDGE DETECTIVE</small>
+        </span>
+      </button>
+
+      <nav class="top-actions" aria-label="页面操作">
+        <span class="mode-chip" id="modeChip">
+          <i class="status-light"></i>
+          <span id="modeLabel">正在连接</span>
+        </span>
+        <button class="text-button" id="howButton" type="button">怎么玩</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="create-view" id="createView">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow"><span>第一幕</span> IMMERSIVE KNOWLEDGE MYSTERY</p>
+            <h1>别背答案。<br /><em>来指认真相。</em></h1>
+            <p class="hero-lead">
+              你收到的不是课文，而是一份被改写的档案。三名角色各执一词，
+              只有一份证词忠于原文。读线索、找矛盾、学知识，一局结束。
+            </p>
+
+            <div class="quick-proof" aria-label="产品特点">
+              <div>
+                <strong>01</strong>
+                <span>人物证词</span>
+              </div>
+              <div>
+                <strong>02</strong>
+                <span>隐藏矛盾</span>
+              </div>
+              <div>
+                <strong>03</strong>
+                <span>真相复盘</span>
+              </div>
+            </div>
+          </div>
+
+          <section class="intake-dossier" aria-labelledby="builderTitle">
+            <div class="dossier-tab">第一幕 / 把资料交给剧本组</div>
+            <div class="dossier-head">
+              <span>INTAKE SHEET / 001</span>
+              <span class="dossier-state">OPEN CASE</span>
+            </div>
+
+            <div class="dossier-heading">
+              <div>
+                <p class="section-number">现在入局</p>
+                <h2 id="builderTitle">你的资料，今晚涉案。</h2>
+              </div>
+              <span class="dossier-stamp">待侦破</span>
+            </div>
+
+            <form id="caseForm">
+              <label class="title-field">
+                <span>资料名称 <small>选填</small></span>
+                <input
+                  id="sourceTitle"
+                  name="sourceTitle"
+                  type="text"
+                  maxlength="80"
+                  placeholder="例如：北塔图书馆夜间开放条例"
+                  autocomplete="off"
+                />
+              </label>
+
+              <label class="source-field">
+                <span>资料正文</span>
+                <textarea
+                  id="sourceInput"
+                  name="source"
+                  rows="6"
+                  minlength="80"
+                  maxlength="16000"
+                  placeholder="粘贴一段包含规则、数字、条件或流程的文字……"
+                  required
+                ></textarea>
+                <span class="character-count" id="charCount">还需 80 字</span>
+              </label>
+
+              <div class="source-types">
+                <div aria-label="适用资料类型">
+                  <span>教材</span>
+                  <span>制度</span>
+                  <span>SOP</span>
+                  <span>说明书</span>
+                  <span>考试资料</span>
+                </div>
+                <p>支持可复制文字，不适合扫描图片和复杂表格。</p>
+              </div>
+
+              <div class="form-footer">
+                <button class="ghost-button" id="sampleButton" type="button">
+                  填入示例
+                </button>
+                <button class="primary-button" id="generateButton" type="submit">
+                  <span>开幕 · 生成剧本</span>
+                  <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M4 10h11M11 5l5 5-5 5"></path>
+                  </svg>
+                </button>
+              </div>
+            </form>
+
+            <div class="dossier-foot">
+              <span class="privacy-icon" aria-hidden="true"></span>
+              内容只用于生成本次剧本
+            </div>
+          </section>
+        </div>
+
+        <div class="case-rule-strip" aria-hidden="true">
+          <span>ONE TRUE TESTIMONY</span>
+          <i></i>
+          <strong>三份证词，只有一份忠于原文</strong>
+          <i></i>
+          <span>READ · FIND · DECIDE</span>
+        </div>
+
+        <section class="trial-card" aria-labelledby="trialTitle">
+          <div class="trial-copy">
+            <p class="section-number">15 秒试玩 / DEMO</p>
+            <h2 id="trialTitle">你能看出哪句证词被改了吗？</h2>
+            <p>不用先相信长文案。先读一条规则，指认一句证词，马上感受这局怎么玩。</p>
+          </div>
+
+          <div class="trial-board">
+            <div class="trial-source">
+              <span>原始资料 / 第三条</span>
+              <p>每张读者证在同一时段最多可以预约两个座位，预约成功后座位保留时间为 <mark>20 分钟</mark>。</p>
+            </div>
+            <div class="trial-question">哪一句忠实于上面的规则？</div>
+            <div class="trial-options" id="trialOptions">
+              <button type="button" data-trial-answer="wrong">
+                <b>A</b>
+                <span>座位保留时间为 35 分钟。</span>
+              </button>
+              <button type="button" data-trial-answer="correct">
+                <b>B</b>
+                <span>座位保留时间为 20 分钟。</span>
+              </button>
+              <button type="button" data-trial-answer="wrong">
+                <b>C</b>
+                <span>座位保留时间为 2 小时。</span>
+              </button>
+            </div>
+            <p class="trial-feedback" id="trialFeedback" aria-live="polite">
+              点击一句证词，看看你的判断。
+            </p>
+          </div>
+        </section>
+
+        <footer class="site-footer">
+          <span>你读过的内容，应该留下点线索。</span>
+          <span>案件由你提供的资料生成</span>
+        </footer>
+      </section>
+
+      <section class="game-view" id="gameView" hidden aria-live="polite">
+        <div id="gameContent"></div>
+      </section>
+    </main>
+
+    <div class="loading-overlay" id="loadingOverlay" hidden role="status" aria-live="polite">
+      <div class="loading-card">
+        <div class="loader-mark" aria-hidden="true">
+          <span></span>
+          <svg viewBox="0 0 56 56">
+            <circle cx="24" cy="24" r="15"></circle>
+            <path d="m35 35 10 10"></path>
+          </svg>
+        </div>
+        <p class="eyebrow">正在封锁现场</p>
+        <h2>剧本正在成型</h2>
+        <div class="loading-steps">
+          <span class="active" data-loading-step="0">抽取关键事实</span>
+          <span data-loading-step="1">埋下剧情矛盾</span>
+          <span data-loading-step="2">邀请三名角色</span>
+        </div>
+        <div class="loading-track"><i id="loadingProgress"></i></div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="decisionModal" hidden>
+      <section class="decision-modal" role="dialog" aria-modal="true" aria-labelledby="decisionTitle">
+        <button class="modal-close" id="closeDecision" type="button" aria-label="关闭">×</button>
+        <p class="eyebrow">终幕 · 指认</p>
+        <h2 id="decisionTitle">哪份证词没有说谎？</h2>
+        <div id="decisionPreview"></div>
+        <p class="decision-hint">提交后，无论判断对错都会看到原文核对与完整复盘。</p>
+        <button class="primary-button wide-button" id="confirmDecision" type="button">
+          提交指认 · 揭开真相
+        </button>
+      </section>
+    </div>
+
+    <div class="modal-backdrop result-backdrop" id="resultModal" hidden>
+      <section class="result-modal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+        <button class="modal-close" id="closeResult" type="button" aria-label="关闭">×</button>
+        <div class="result-heading">
+          <div class="result-seal" id="resultSeal">✓</div>
+          <div>
+            <p class="eyebrow" id="resultKicker">案卷已封存</p>
+            <h2 id="resultTitle">判断正确</h2>
+          </div>
+          <div class="score-display">
+            <strong id="resultScore">100</strong>
+            <span>侦破度</span>
+          </div>
+        </div>
+
+        <div class="verdict-strip" id="verdictStrip"></div>
+
+        <section class="error-analysis" aria-labelledby="errorAnalysisTitle">
+          <h3 id="errorAnalysisTitle">误读诊断</h3>
+          <div id="errorAnalysis"></div>
+        </section>
+
+        <div class="result-grid">
+          <div>
+            <h3>案件复盘</h3>
+            <p id="resultExplanation"></p>
+          </div>
+          <div>
+            <h3>关键线索</h3>
+            <ul id="resultKeyPoints"></ul>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button class="ghost-button" id="reviewButton" type="button">继续查看案卷</button>
+          <button class="primary-button" id="restartButton" type="button">
+            生成新案
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="howModal" hidden>
+      <section class="how-modal" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+        <button class="modal-close" id="closeHow" type="button" aria-label="关闭">×</button>
+        <p class="eyebrow">调查手册</p>
+        <h2 id="howTitle">三幕进入案发现场</h2>
+        <ol class="how-steps">
+          <li>
+            <b>01</b>
+            <div>
+              <strong>第一幕 · 资料入局</strong>
+              <span>粘贴一段教材、制度或说明书，系统会从中挑出最值得核对的事实。</span>
+            </div>
+          </li>
+          <li>
+            <b>02</b>
+            <div>
+              <strong>第二幕 · 翻开证词</strong>
+              <span>三张角色牌各执一词。把证词和原始资料逐条比对，可疑之处通常在数字、条件和否定词里。</span>
+            </div>
+          </li>
+          <li>
+            <b>03</b>
+            <div>
+              <strong>终幕 · 指认真相</strong>
+              <span>选出唯一忠于原文的证词。证据越完整，侦破度越高，最后会得到知识复盘。</span>
+            </div>
+          </li>
+        </ol>
+        <button class="primary-button wide-button" id="startFromHow" type="button">知道了</button>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
