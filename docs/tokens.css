@@ -1,0 +1,35 @@
+:root {
+  color-scheme: dark;
+
+  --night: #090607;
+  --night-raised: #120c0e;
+  --night-soft: #1c1013;
+  --ink: #120809;
+  --ink-soft: #635456;
+  --paper: #090607;
+  --paper-deep: #050304;
+  --paper-bright: #f4e9d9;
+  --bone: #f4e9d9;
+  --bone-muted: #aa989b;
+
+  --red: #f21d2f;
+  --red-dark: #b40e20;
+  --signal: #f21d2f;
+  --acid: #f4e9d9;
+  --teal: #f4e9d9;
+  --teal-light: rgba(244, 233, 217, 0.12);
+  --gold: #f4e9d9;
+
+  --interactive: #f4e9d9;
+  --interactive-contrast: #120809;
+  --state-complete: #f4e9d9;
+  --state-error: #f21d2f;
+
+  --line: rgba(244, 233, 217, 0.14);
+  --line-strong: rgba(244, 233, 217, 0.28);
+  --shadow: 0 28px 80px rgba(0, 0, 0, 0.34);
+
+  --sans: "Manrope", "Inter", "Segoe UI Variable", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --mono: "Cascadia Mono", "JetBrains Mono", "IBM Plex Mono", "Sarasa Mono SC", Consolas, monospace;
+}

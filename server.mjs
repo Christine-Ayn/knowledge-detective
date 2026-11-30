@@ -132,6 +132,7 @@ async function generateWithAI(source, sourceTitle) {
 10. 不要泄露答案，不要在 briefing、objective、motive 或 evidenceHint 中暗示谁正确。
 11. 语气要像沉浸式剧本杀：有角色、有场面、有潜台词；简洁、有张力，不要血腥暴力。
 12. 只输出 JSON，不要 Markdown。
+13. errorSpan 必须是 claim 中真实存在的连续片段，取“改动之后”的写法。不要填资料原文里的旧值：若 claim 写“保留20分钟”而原文是“15分钟”，errorSpan 就填“20分钟”。
 
 输出结构：
 {
@@ -150,7 +151,7 @@ async function generateWithAI(source, sourceTitle) {
       "claim": "记录员提交的结论，必须完整可判断",
       "sourceQuote": "逐字摘自资料的对应片段",
       "errorType": "number|condition|negation|exception|none",
-      "errorSpan": "错误证词中唯一被改动片段的原文文本；正确证词为空字符串",
+      "errorSpan": "错误证词中唯一被改动的那个片段，取改动后的写法，必须逐字出现在 claim 里；正确证词为空字符串",
       "reasoning": "不直接泄露对错，只描述这份记录与原文的关系",
       "correct": true
     }
@@ -206,20 +207,25 @@ function normalizeCase(raw, source, sourceTitle) {
     throw new Error("AI 返回的案件结构无效");
   }
 
-  const suspects = raw.suspects.slice(0, 3).map((suspect, index) => ({
-    id: `suspect-${index + 1}`,
-    name: safeText(suspect?.name, NAMES[index][0], 20),
-    role: safeText(suspect?.role, NAMES[index][1], 30),
-    motive: safeText(suspect?.motive, MOTIVES[index], 180),
-    evidenceHint: safeText(suspect?.evidenceHint, inferEvidenceHint(suspect?.sourceQuote), 50),
-    anchor: safeText(suspect?.anchor, inferAnchor(suspect?.sourceQuote), 30),
-    claim: safeText(suspect?.claim, "", 500),
-    sourceQuote: alignSourceQuote(safeText(suspect?.sourceQuote, "", 800), source),
-    errorType: safeText(suspect?.errorType, "none", 20),
-    errorSpan: safeText(suspect?.errorSpan, "", 160),
-    reasoning: safeText(suspect?.reasoning, "", 300),
-    correct: Boolean(suspect?.correct)
-  }));
+  const suspects = raw.suspects.slice(0, 3).map((suspect, index) => {
+    const correct = Boolean(suspect?.correct);
+    const claim = safeText(suspect?.claim, "", 500);
+    const sourceQuote = alignSourceQuote(safeText(suspect?.sourceQuote, "", 800), source);
+    return {
+      id: `suspect-${index + 1}`,
+      name: safeText(suspect?.name, NAMES[index][0], 20),
+      role: safeText(suspect?.role, NAMES[index][1], 30),
+      motive: safeText(suspect?.motive, MOTIVES[index], 180),
+      evidenceHint: safeText(suspect?.evidenceHint, inferEvidenceHint(suspect?.sourceQuote), 50),
+      anchor: safeText(suspect?.anchor, inferAnchor(suspect?.sourceQuote), 30),
+      claim,
+      sourceQuote,
+      errorType: safeText(suspect?.errorType, "none", 20),
+      errorSpan: correct ? "" : repairErrorSpan(safeText(suspect?.errorSpan, "", 160), claim, sourceQuote),
+      reasoning: safeText(suspect?.reasoning, "", 300),
+      correct
+    };
+  });
 
   if (suspects.length !== 3 || suspects.some((item) => !item.claim || !item.sourceQuote)) {
     throw new Error("AI 返回的案件信息不完整");
@@ -238,7 +244,7 @@ function normalizeCase(raw, source, sourceTitle) {
     }
     if (
       !suspect.correct
-      && (suspect.errorType === "none" || suspect.errorSpan.length < 1 || !suspect.claim.includes(suspect.errorSpan))
+      && (suspect.errorType === "none" || suspect.errorSpan.length < 1 || !includesLoose(suspect.claim, suspect.errorSpan))
     ) {
       throw new Error("错误证词必须包含一个可定位的错误片段");
     }
@@ -345,6 +351,58 @@ function normalizeQuote(text) {
   return String(text || "")
     .replace(/[\s“”"'‘’]+/g, "")
     .trim();
+}
+
+// 比对时忽略空格与标点，避免“20分钟”和“20 分钟”被判为不一致
+function normalizeForCompare(text) {
+  return String(text || "").replace(/[\s，。；：、,.;:!?！？“”"'‘’（）()《》]/g, "");
+}
+
+function includesLoose(haystack, needle) {
+  const target = normalizeForCompare(needle);
+  return target.length > 0 && normalizeForCompare(haystack).includes(target);
+}
+
+// 模型有时把 errorSpan 填成资料原文里的旧值。此时以 quote 为基准做差分，
+// 取出 claim 中真正被改动的那一段，保证它一定是 claim 的子串。
+function repairErrorSpan(rawSpan, claim, sourceQuote) {
+  const span = String(rawSpan || "").trim();
+  if (span && includesLoose(claim, span)) return span;
+
+  const derived = extractChangedFragment(claim, sourceQuote);
+  if (derived) return derived;
+
+  return span;
+}
+
+function extractChangedFragment(claim, sourceQuote) {
+  const a = String(claim || "");
+  const b = String(sourceQuote || "");
+  if (!a || !b) return "";
+
+  let prefix = 0;
+  const limit = Math.min(a.length, b.length);
+  while (prefix < limit && a[prefix] === b[prefix]) prefix += 1;
+
+  let suffix = 0;
+  while (
+    suffix < limit - prefix
+    && a[a.length - 1 - suffix] === b[b.length - 1 - suffix]
+  ) {
+    suffix += 1;
+  }
+
+  let changed = a.slice(prefix, a.length - suffix).trim();
+  if (!changed) return "";
+
+  // 只有数字被改动时，把紧跟的量词一起带上，让高亮更可读
+  if (/^\d+(?:\.\d+)?$/.test(changed)) {
+    const rest = a.slice(prefix + changed.length);
+    const unit = rest.match(/^(个工作日|分钟|小时|个月|天|个|次|元|%|年)/);
+    if (unit) changed += unit[1];
+  }
+
+  return changed.length <= 60 ? changed : changed.slice(0, 60);
 }
 
 function inferEvidenceHint(text) {

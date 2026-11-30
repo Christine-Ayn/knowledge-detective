@@ -132,17 +132,23 @@ async function handleGenerate(event) {
   const startedAt = Date.now();
 
   try {
-    const response = await fetch("/api/generate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        source,
-        sourceTitle: refs.sourceTitle.value.trim()
-      })
-    });
+    let payload;
+    try {
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          source,
+          sourceTitle: refs.sourceTitle.value.trim()
+        })
+      });
 
-    const payload = await response.json();
-    if (!response.ok) throw new Error(payload.error || "案件生成失败");
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "案件生成失败");
+      payload = result;
+    } catch {
+      payload = buildStaticCase(source, refs.sourceTitle.value.trim());
+    }
 
     const remaining = Math.max(0, 1700 - (Date.now() - startedAt));
     if (remaining) await wait(remaining);
@@ -742,6 +748,129 @@ function escapeHtml(value) {
 
 function escapeAttribute(value) {
   return escapeHtml(value).replaceAll("`", "&#096;");
+}
+
+function buildStaticCase(source, sourceTitle) {
+  const facts = selectStaticFacts(source);
+  const title = sourceTitle || inferStaticTitle(source) || "未命名资料";
+  const names = [
+    ["林书言", "夜间记录员"],
+    ["周明远", "资料复核员"],
+    ["沈知夏", "交接审核员"]
+  ];
+  const motives = [
+    "急着结束夜班，希望用一个听起来合理的结论尽快交差。",
+    "想证明自己记得最准确，于是省略了对自己不利的条件。",
+    "害怕被追责，所以把不确定的条款说成了确定结论。"
+  ];
+  const correctIndex = hashText(source) % 3;
+  const suspects = facts.map((fact, index) => {
+    const isCorrect = index === correctIndex;
+    const changed = isCorrect
+      ? { claim: fact, errorType: "none", errorSpan: "" }
+      : distortStaticFact(fact);
+    return {
+      id: `suspect-${index + 1}`,
+      name: names[index][0],
+      role: names[index][1],
+      motive: motives[(index + correctIndex) % motives.length],
+      evidenceHint: inferStaticHint(fact),
+      anchor: "",
+      claim: changed.claim,
+      sourceQuote: fact,
+      errorType: changed.errorType,
+      errorSpan: changed.errorSpan,
+      reasoning: isCorrect ? "证词与原文一致。" : "证词引用了原文，但改动了一个关键事实。",
+      correct: isCorrect
+    };
+  });
+
+  return {
+    title: `《${title.replace(/[《》]/g, "").slice(0, 18)}》的三份证词`,
+    sourceTitle: title,
+    location: "北塔图书馆三层阅览区",
+    time: "2026年12月1日 23:40",
+    briefing:
+      "闭馆后，三份值班记录被放在服务台上。它们都声称忠于同一份资料，但其中两份改动了关键条件。请自行回原文找出唯一可信的证词。",
+    objective: "核对证词与原始资料，提交唯一可信的记录并从原文中举证。",
+    suspects,
+    correctId: suspects[correctIndex].id,
+    explanation: `可信证词来自${suspects[correctIndex].name}。另外两份分别改动了数字、义务或例外条件。复盘时应同时核对适用对象、条件、数量和处理结果。`,
+    keyPoints: facts,
+    source,
+    mode: "demo"
+  };
+}
+
+function selectStaticFacts(source) {
+  let statements = String(source || "")
+    .replace(/\r/g, "")
+    .split(/\n+/)
+    .flatMap((paragraph) => paragraph.split(/(?<=[。！？!?；;])/))
+    .map((item) => item.replace(/^[#*\-\d.、\s]+/, "").trim())
+    .filter((item) => item.length >= 8);
+  statements = [...new Set(statements)];
+  statements.sort((a, b) => staticFactScore(b) - staticFactScore(a));
+  const selected = statements.slice(0, 3);
+  while (selected.length < 3) {
+    selected.push(selected[0] || "资料中没有足够的可核对事实，请补充更具体的规则。");
+  }
+  return selected;
+}
+
+function staticFactScore(text) {
+  let score = Math.min(text.length, 180);
+  if (/\d/.test(text)) score += 90;
+  if (/必须|不得|应当|禁止|仅限|至少|最多|以内|超过/.test(text)) score += 75;
+  if (/可以|允许|支持|免费|退还|有效|需要/.test(text)) score += 35;
+  return score;
+}
+
+function distortStaticFact(text) {
+  const numberPattern = /(\d+(?:\.\d+)?)(\s*)(天|小时|分钟|个工作日|元|%|年|个月|次|个)/;
+  if (numberPattern.test(text)) {
+    let errorSpan = "";
+    const claim = text.replace(numberPattern, (_, number, gap, unit) => {
+      const original = Number(number);
+      const changed = original > 9 ? original + 15 : Math.max(2, Math.ceil(original * 1.5));
+      errorSpan = `${changed}${gap}${unit}`;
+      return errorSpan;
+    });
+    return { claim, errorType: "number", errorSpan };
+  }
+  const replacements = [
+    ["不得", "可以", "condition"],
+    ["必须", "无需", "condition"],
+    ["禁止", "允许", "condition"],
+    ["可以", "不能", "negation"],
+    ["以内", "以外", "exception"],
+    ["超过", "未超过", "exception"],
+    ["免费", "收费", "condition"],
+    ["有效", "无效", "negation"],
+    ["包含", "不包含", "negation"]
+  ];
+  for (const [from, to, errorType] of replacements) {
+    if (text.includes(from)) return { claim: text.replace(from, to), errorType, errorSpan: to };
+  }
+  return {
+    claim: "记录员写下：资料没有对这种情况作出明确规定。",
+    errorType: "condition",
+    errorSpan: "资料没有对这种情况作出明确规定"
+  };
+}
+
+function inferStaticHint(text) {
+  if (/预约|座位|保留/.test(text)) return "预约资格与保留时限";
+  if (/时间|开放|施行|失效|日期/.test(text)) return "时间范围与生效条件";
+  if (/费用|价格|收费|免费|退|运费/.test(text)) return "费用责任与退换条件";
+  if (/禁止|不得|仅限|允许|可以/.test(text)) return "允许与禁止的适用条件";
+  return "资料中的关键条件与例外";
+}
+
+function inferStaticTitle(source) {
+  const bracket = String(source).match(/《([^》]{2,30})》/);
+  if (bracket) return bracket[1];
+  return String(source).split(/\r?\n/).map((line) => line.trim()).find((line) => line.length >= 2);
 }
 
 function wait(ms) {

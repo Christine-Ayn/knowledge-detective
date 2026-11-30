@@ -41,3 +41,18 @@ git push -u origin main
 - 知识库：上传允许使用、无敏感信息的原始资料。
 - 工作流：资料解析 -> 事实抽取 -> 三份证词 -> 错误校验 -> 用户指认 -> 原文举证 -> 复盘。
 - 发布渠道：选择公开分享，并确认未开启登录或团队权限限制。
+
+## Render 无法访问时的备用方案
+
+可以使用 Zeabur 或 Railway 从同一个 GitHub 仓库部署。两者都支持 Node 常驻服务，不需要改代码。
+
+通用配置：
+
+- Build Command：`npm install`
+- Start Command：`npm start`
+- OpenAPI Key 变量：`OPENAI_API_KEY`
+- `OPENAI_BASE_URL=https://api.deepseek.com`
+- `OPENAI_MODEL=deepseek-chat`
+- `HOST=0.0.0.0`
+
+部署完成后，在平台中生成公开域名，并使用无痕窗口确认页面无需登录即可打开。
